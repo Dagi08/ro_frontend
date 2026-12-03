@@ -96,7 +96,7 @@ export function LoginForm({ onSuccess }) {
     const loadingToast = toast.loading('Verificando credenciales…');
 
     try {
-      const API_URL = `http://${window.location.hostname}:8000`;
+      const API_URL = `http://${window.location.hostname}:8003`;
       const res  = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -137,7 +137,7 @@ export function LoginForm({ onSuccess }) {
     } catch {
       toast.error('Error de conexión', {
         id: loadingToast,
-        description: 'Verifica que el backend esté activo en el puerto 8000.',
+        description: 'Verifica que el backend esté activo en el puerto 8003.',
       });
     } finally {
       setIsLoading(false);

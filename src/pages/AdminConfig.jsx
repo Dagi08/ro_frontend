@@ -4,7 +4,7 @@ import { Layout } from '../components/Layout.jsx';
 import { Button } from '../components/Button.jsx';
 import { Input } from '../components/Input.jsx';
 
-const API = `http://${window.location.hostname}:8000`;
+const API = `http://${window.location.hostname}:8003`;
 
 export function AdminConfig() {
   const token = sessionStorage.getItem('maf_token');

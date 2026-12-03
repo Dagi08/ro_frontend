@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Layout } from '../components/Layout.jsx';
 
-const API = `http://${window.location.hostname}:8000`;
+const API = `http://${window.location.hostname}:8003`;
 
 export function Dashboard() {
   const navigate = useNavigate();

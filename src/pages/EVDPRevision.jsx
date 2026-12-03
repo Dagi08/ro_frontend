@@ -14,7 +14,7 @@ import mafLogoSvg from '../assets/maf-logo.svg?raw'; // inline en el PDF: no dep
 // Rejilla de hasta 2 columnas que colapsa a 1 en pantallas angostas (sin desborde)
 const GRID_2 = 'repeat(auto-fit, minmax(min(100%, max(240px, calc(50% - 1rem))), 1fr))';
 
-const API = `http://${window.location.hostname}:8000`;
+const API = `http://${window.location.hostname}:8003`;
 
 const CLASIFICACION_RO = ['Evento de Pérdida', 'Incidente'];
 const TIPO_PERDIDA = ['Directa', 'Indirecta'];

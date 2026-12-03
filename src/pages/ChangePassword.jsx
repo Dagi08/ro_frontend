@@ -65,7 +65,7 @@ export default function ChangePassword() {
     const loadingToast = toast.loading('Actualizando contraseña...');
 
     try {
-      const API_URL = `http://${window.location.hostname}:8000`;
+      const API_URL = `http://${window.location.hostname}:8003`;
       const token = sessionStorage.getItem('maf_token');
       
       const res = await fetch(`${API_URL}/auth/change-password`, {

@@ -10,7 +10,7 @@ npm install
 npm run dev
 ```
 
-La app llama a la API en `http://<host-actual>:8000` (ver `API` en las páginas), así que el back debe correr en el puerto 8000 del mismo host.
+La app llama a la API en `http://<host-actual>:8003` (ver `API` en las páginas), así que el back debe correr en el puerto 8003 del mismo host.
 
 ## Perfiles
 

@@ -13,7 +13,7 @@ import '../styles/evdp.styles.css';
 // Rejilla de hasta 2 columnas que colapsa a 1 en pantallas angostas (sin desborde)
 const GRID_2 = 'repeat(auto-fit, minmax(min(100%, max(240px, calc(50% - 1rem))), 1fr))';
 
-const API = `http://${window.location.hostname}:8000`;
+const API = `http://${window.location.hostname}:8003`;
 
 const PROCESOS = Array.from(new Set(PROCESOS_RO.map(p => p.macro)));
 

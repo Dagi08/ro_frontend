@@ -20,7 +20,7 @@ export default function AdminUsuarios() {
     setIsLoading(true);
     try {
       const token = sessionStorage.getItem('maf_token');
-      const res = await fetch(`http://${window.location.hostname}:8000/usuarios`, {
+      const res = await fetch(`http://${window.location.hostname}:8003/usuarios`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (!res.ok) throw new Error('Error al cargar usuarios');
@@ -41,7 +41,7 @@ export default function AdminUsuarios() {
   const handleRoleChange = async (userId, newRole) => {
     try {
       const token = sessionStorage.getItem('maf_token');
-      const res = await fetch(`http://${window.location.hostname}:8000/usuarios/${userId}/rol`, {
+      const res = await fetch(`http://${window.location.hostname}:8003/usuarios/${userId}/rol`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -70,7 +70,7 @@ export default function AdminUsuarios() {
     setIsResetting(true);
     try {
       const token = sessionStorage.getItem('maf_token');
-      const res = await fetch(`http://${window.location.hostname}:8000/usuarios/${selectedUser.id_usuario}/reset-password`, {
+      const res = await fetch(`http://${window.location.hostname}:8003/usuarios/${selectedUser.id_usuario}/reset-password`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });

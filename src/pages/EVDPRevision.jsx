@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Layout } from '../components/Layout.jsx';
-import { TIPO_EVENTO, LINEAS_NEGOCIO, PROCESOS_RO } from '../constants/roData.js';
+import { TIPO_EVENTO, LINEAS_NEGOCIO, PROCESOS_RO, AREAS_UNIDADES } from '../constants/roData.js';
 import '../styles/evdp.styles.css';
 import mafLogoUrl from '../assets/maf-logo.svg';
 import mafLogoSvg from '../assets/maf-logo.svg?raw'; // inline en el PDF: no depende de que la imagen cargue antes de imprimir
@@ -26,6 +26,7 @@ const ESTADOS_FINALES = [
   'Pendiente de Vobo',
   'Sanción ejecutada'
 ];
+const ESTADOS_PLAN_ACCION = ['Implementado', 'Pendiente', 'En Proceso', 'Vencido'];
 
 const CUENTAS_CONTABLES = [
   { nombre: "Provisiones para litigios y demandas", cuenta: "27.12.02.01.00.00.00.00.00.00" },
@@ -99,6 +100,62 @@ const formatDate = (dateStr) => {
   return dateStr;
 };
 
+// Sección 8 — Plan de Acción. Se usa tanto para "Evento de Pérdida" como para "Incidente".
+function PlanAccionSection({ form, set }) {
+  return (
+    <div style={{ marginBottom: '2rem' }}>
+      <h4 style={{ backgroundColor: 'var(--bg-accent)', color: 'var(--maf-blue)', padding: '0.5rem 1rem', fontWeight: 'bold', borderLeft: '4px solid var(--maf-blue)', fontSize: '0.9rem', marginBottom: '0' }}>PLAN DE ACCIÓN</h4>
+      <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem', border: '1px solid var(--border-default)', borderTop: 'none' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: GRID_2, gap: '1.5rem' }}>
+          <div className="field-group">
+            <label className="field-label">Código de plan de acción</label>
+            <input className="field-input" type="text" maxLength={100} value={form.plan_accion || ''} onChange={e => set('plan_accion', e.target.value)} />
+          </div>
+
+          <div className="field-group">
+            <label className="field-label">Responsable del área</label>
+            <input className="field-input" type="text" maxLength={200} value={form.plan_responsable || ''} onChange={e => set('plan_responsable', e.target.value)} />
+          </div>
+
+          <div className="field-group">
+            <label className="field-label">Área</label>
+            <select className="field-select" value={form.plan_area || ''} onChange={e => set('plan_area', e.target.value)}>
+              <option value="">Selecciona el área…</option>
+              {Object.keys(AREAS_UNIDADES).map(a => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </div>
+
+          <div className="field-group">
+            <label className="field-label">Unidad</label>
+            <select className="field-select" value={form.plan_unidad || ''} onChange={e => set('plan_unidad', e.target.value)} disabled={!form.plan_area}>
+              <option value="">{form.plan_area ? 'Selecciona una unidad…' : 'Primero selecciona un área'}</option>
+              {(AREAS_UNIDADES[form.plan_area] || []).map(u => <option key={u} value={u}>{u}</option>)}
+            </select>
+          </div>
+
+          <div className="field-group">
+            <label className="field-label">Fecha de implementación</label>
+            <input className="field-input" type="date" value={form.plan_fecha_implementacion || ''} onChange={e => set('plan_fecha_implementacion', e.target.value)} />
+          </div>
+
+          <div className="field-group">
+            <label className="field-label">Estado</label>
+            <select className="field-select" value={form.plan_estado || ''} onChange={e => set('plan_estado', e.target.value)}>
+              <option value="">Selecciona el estado…</option>
+              {ESTADOS_PLAN_ACCION.map(s => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+
+          <div className="field-group" style={{ gridColumn: '1 / -1' }}>
+            <label className="field-label">Descripción del plan</label>
+            <textarea className="field-textarea" rows={4} style={{ resize: 'vertical', minHeight: '100px' }} value={form.plan_descripcion || ''} onChange={e => set('plan_descripcion', e.target.value)} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function StatusBadge({ status }) {
   let cls = 'status-badge--pending';
   if (status === 'Pendiente') cls = 'status-badge--pending';
@@ -134,7 +191,10 @@ export function EVDPRevision() {
     plan_accion: '',
     plan_descripcion: '',
     plan_responsable: '',
+    plan_area: '',
+    plan_unidad: '',
     plan_fecha_implementacion: '',
+    plan_estado: '',
   });
 
   useEffect(() => {
@@ -168,6 +228,16 @@ export function EVDPRevision() {
     }
   }, [location.search, selectedEvent?.codigo]);
 
+  // Sugiere el siguiente código correlativo de Plan de Acción (PA-0001, PA-0002, ...)
+  // a partir de los códigos ya usados en los eventos cargados.
+  const nextPlanAccionCode = () => {
+    const nums = events
+      .map(e => parseInt((e.plan_accion || '').match(/^PA-(\d+)$/)?.[1], 10))
+      .filter(n => !isNaN(n));
+    const next = (nums.length ? Math.max(...nums) : 0) + 1;
+    return `PA-${String(next).padStart(4, '0')}`;
+  };
+
   const handleSelect = async (code) => {
     try {
       const tid = toast.loading('Cargando detalle...');
@@ -199,10 +269,13 @@ export function EVDPRevision() {
         monto_final_validado: data.monto_final_validado || '',
         estado_final: data.estado_final || '',
         asociacion_riesgo_maf: data.asociacion_riesgo_maf || '',
-        plan_accion: data.plan_accion || '',
+        plan_accion: data.plan_accion || nextPlanAccionCode(),
         plan_descripcion: data.plan_descripcion || '',
         plan_responsable: data.plan_responsable || '',
+        plan_area: data.plan_area || '',
+        plan_unidad: data.plan_unidad || '',
         plan_fecha_implementacion: data.plan_fecha_implementacion || '',
+        plan_estado: data.plan_estado || '',
         mb_moneda: data.mb_moneda || '',
         mb_simbolo: data.mb_simbolo || '',
         mb_monto: data.mb_monto || '',
@@ -239,6 +312,11 @@ export function EVDPRevision() {
   const set = (field, val) => {
     setForm(prev => {
       const newForm = { ...prev, [field]: val };
+
+      // Cascada Área → Unidad (Plan de Acción)
+      if (field === 'plan_area') {
+        newForm.plan_unidad = '';
+      }
 
       // Cascada de Tipo Evento
       if (field === 'tipo_evento_n1') {
@@ -361,6 +439,12 @@ export function EVDPRevision() {
 
       // Validaciones Sección 8 - Plan de Acción
       if (!form.plan_accion) { toast.error('Debes completar el Código del Plan de Acción.'); return; }
+      if (!form.plan_descripcion) { toast.error('Debes completar la Descripción del Plan de Acción.'); return; }
+      if (!form.plan_responsable) { toast.error('Debes completar el Responsable del Plan de Acción.'); return; }
+      if (!form.plan_area) { toast.error('Selecciona el Área del Plan de Acción.'); return; }
+      if (!form.plan_unidad) { toast.error('Selecciona la Unidad del Plan de Acción.'); return; }
+      if (!form.plan_fecha_implementacion) { toast.error('Debes completar la Fecha de Implementación del Plan de Acción.'); return; }
+      if (!form.plan_estado) { toast.error('Selecciona el Estado del Plan de Acción.'); return; }
     }
 
     const tid = toast.loading('Guardando análisis...');
@@ -539,8 +623,9 @@ export function EVDPRevision() {
         <div class="section-title">8. PLAN DE ACCIÓN</div>
         <div class="section-body">
           <div class="row"><div class="field"><label>Código de Plan de Acción</label><span>${form.plan_accion || '-'}</span></div><div class="field"><label>Responsable del Área</label><span>${form.plan_responsable || '-'}</span></div></div>
+          <div class="row"><div class="field"><label>Área</label><span>${form.plan_area || '-'}</span></div><div class="field"><label>Unidad</label><span>${form.plan_unidad || '-'}</span></div></div>
           <div class="field" style="margin-bottom:8px;"><label>Descripción del Plan</label><span>${form.plan_descripcion || '-'}</span></div>
-          <div class="row"><div class="field"><label>Fecha de Implementación</label><span>${form.plan_fecha_implementacion ? formatDate(form.plan_fecha_implementacion) : '-'}</span></div></div>
+          <div class="row"><div class="field"><label>Fecha de Implementación</label><span>${form.plan_fecha_implementacion ? formatDate(form.plan_fecha_implementacion) : '-'}</span></div><div class="field"><label>Estado</label><span>${form.plan_estado || '-'}</span></div></div>
         </div>
       </div>
 
@@ -623,7 +708,7 @@ export function EVDPRevision() {
 
   // Validación de formulario completo para habilitar PDF
   const isFormComplete = form.calificacion_ro === 'Evento de Pérdida'
-    ? !!(form.fecha_ocurrencia && form.fecha_deteccion && form.tipo_evento_n1 && form.linea_negocio_n1 && form.tipo_perdida && form.causas && form.macroproceso && form.proceso && form.asociacion_riesgo_maf && form.factor_riesgo && form.descripcion_corta && form.descripcion && form.mb_moneda && form.estado_evento && (form.estado_evento !== 'Abierto' || form.descripcion_recupero) && form.plan_accion)
+    ? !!(form.fecha_ocurrencia && form.fecha_deteccion && form.tipo_evento_n1 && form.linea_negocio_n1 && form.tipo_perdida && form.causas && form.macroproceso && form.proceso && form.asociacion_riesgo_maf && form.factor_riesgo && form.descripcion_corta && form.descripcion && form.mb_moneda && form.estado_evento && (form.estado_evento !== 'Abierto' || form.descripcion_recupero) && form.plan_accion && form.plan_descripcion && form.plan_responsable && form.plan_area && form.plan_unidad && form.plan_fecha_implementacion && form.plan_estado)
     : form.calificacion_ro === 'Incidente'
       ? !!form.observaciones_incidente
       : false;
@@ -766,11 +851,21 @@ export function EVDPRevision() {
                   </div>
 
                   {form.calificacion_ro === 'Incidente' && (
-                    <div className="field-group" style={{ gridColumn: '1 / -1' }}>
-                      <label className="field-label field-label--required">Observaciones del Incidente</label>
-                      <textarea className="field-textarea" rows={4} placeholder="Explica por qué ha sido clasificado como Incidente..."
-                        value={form.observaciones_incidente} onChange={e => set('observaciones_incidente', e.target.value)} />
-                    </div>
+                    <>
+                      <div className="field-group" style={{ gridColumn: '1 / -1' }}>
+                        <label className="field-label field-label--required">Observaciones del Incidente</label>
+                        <textarea className="field-textarea" rows={4} placeholder="Explica por qué ha sido clasificado como Incidente..."
+                          value={form.observaciones_incidente} onChange={e => set('observaciones_incidente', e.target.value)} />
+                      </div>
+
+                      <div style={{ gridColumn: '1 / -1' }}>
+                        <PlanAccionSection form={form} set={set} />
+                      </div>
+
+                      <div style={{ gridColumn: '1 / -1', marginTop: '1rem', borderTop: '1px solid var(--border-default)', paddingTop: '1.5rem', display: 'flex', justifyContent: 'flex-end' }}>
+                        <button type="submit" className="btn-submit">Guardar Análisis</button>
+                      </div>
+                    </>
                   )}
 
                   {form.calificacion_ro === 'Evento de Pérdida' && (
@@ -1284,33 +1379,7 @@ export function EVDPRevision() {
                           </div>
                         </div>
 
-                        {/* SECCIÓN VIII - PLAN DE ACCIÓN */}
-                        <div style={{ marginBottom: '2rem' }}>
-                          <h4 style={{ backgroundColor: 'var(--bg-accent)', color: 'var(--maf-blue)', padding: '0.5rem 1rem', fontWeight: 'bold', borderLeft: '4px solid var(--maf-blue)', fontSize: '0.9rem', marginBottom: '0' }}>8. PLAN DE ACCIÓN</h4>
-                          <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem', border: '1px solid var(--border-default)', borderTop: 'none' }}>
-                            <div style={{ display: 'grid', gridTemplateColumns: GRID_2, gap: '1.5rem' }}>
-                              <div className="field-group">
-                                <label className="field-label">Código de plan de acción</label>
-                                <input className="field-input" type="text" maxLength={100} value={form.plan_accion || ''} onChange={e => set('plan_accion', e.target.value)} />
-                              </div>
-
-                              <div className="field-group">
-                                <label className="field-label">Responsable del área</label>
-                                <input className="field-input" type="text" maxLength={200} value={form.plan_responsable || ''} onChange={e => set('plan_responsable', e.target.value)} />
-                              </div>
-
-                              <div className="field-group" style={{ gridColumn: '1 / -1' }}>
-                                <label className="field-label">Descripción del plan</label>
-                                <textarea className="field-textarea" rows={4} style={{ resize: 'vertical', minHeight: '100px' }} value={form.plan_descripcion || ''} onChange={e => set('plan_descripcion', e.target.value)} />
-                              </div>
-
-                              <div className="field-group">
-                                <label className="field-label">Fecha de implementación</label>
-                                <input className="field-input" type="date" value={form.plan_fecha_implementacion || ''} onChange={e => set('plan_fecha_implementacion', e.target.value)} />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                        <PlanAccionSection form={form} set={set} />
 
                         <div data-html2canvas-ignore="true" style={{ marginTop: '1rem', borderTop: '1px solid var(--border-default)', paddingTop: '1.5rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '1rem' }}>
                           <button type="button" className="btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', opacity: isFormComplete ? 1 : 0.4, cursor: isFormComplete ? 'pointer' : 'not-allowed', color: '#107c41', borderColor: '#107c41' }} onClick={isFormComplete ? handleGenerateExcel : undefined} disabled={!isFormComplete} title={!isFormComplete ? 'Completa todos los campos obligatorios para generar el Excel' : ''}>

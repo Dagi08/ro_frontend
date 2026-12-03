@@ -9,6 +9,10 @@ import { Layout } from '../components/Layout.jsx';
 import { PROCESOS_RO, AREAS_UNIDADES } from '../constants/roData.js';
 import '../styles/evdp.styles.css';
 
+
+// Rejilla de hasta 2 columnas que colapsa a 1 en pantallas angostas (sin desborde)
+const GRID_2 = 'repeat(auto-fit, minmax(min(100%, max(240px, calc(50% - 1rem))), 1fr))';
+
 const API = `http://${window.location.hostname}:8000`;
 
 const PROCESOS = Array.from(new Set(PROCESOS_RO.map(p => p.macro)));
@@ -374,8 +378,8 @@ export function EVDPForm() {
                     <label className="field-label">Montos estimados</label>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                       {montos.map((m, i) => (
-                        <div key={m.id} style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
-                          <select className="field-select" style={{ width: '150px' }}
+                        <div key={m.id} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'flex-start' }}>
+                          <select className="field-select" style={{ width: '150px', maxWidth: '100%' }}
                             value={m.moneda} onChange={e => {
                               const newMontos = [...montos];
                               newMontos[i].moneda = e.target.value;
@@ -440,7 +444,7 @@ export function EVDPForm() {
               </div>
               <div className="form-section__body form-section__body--full">
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: GRID_2, gap: '1rem' }}>
                   <div className="field-group">
                     <label className="field-label field-label--required">Nombre del contacto</label>
                     <input className={`field-input${errors.contacto_nombre ? ' field-input--error' : ''}`}

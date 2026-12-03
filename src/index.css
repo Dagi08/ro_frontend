@@ -79,6 +79,9 @@
 
   /* ── MOTION ── */
   --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);       /* entradas / feedback */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);   /* movimiento en pantalla */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);    /* drawer tipo iOS */
   
   /* ── Z-index layers ── */
   --z-dropdown: 100;
@@ -89,13 +92,14 @@
 
 /* Base Fade & Slide Animation for Pages */
 .animate-in {
-  animation: fadeSlideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  /* Se ve en cada navegación: corta y discreta */
+  animation: fadeSlideUp 200ms var(--ease-out) both;
 }
 
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -128,10 +132,16 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
 }
 
-#root {
+body.nav-open { overflow: hidden; }
+
+#root, #app {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -180,6 +190,37 @@ input, textarea, select {
   font-family: var(--font);
   font-size: var(--text-sm);
 }
+
+/* iOS hace zoom al enfocar inputs < 16px: en pantallas táctiles subimos a 16px */
+@media (max-width: 768px) {
+  input, textarea, select,
+  .field-input, .field-select, .field-textarea { font-size: 16px; }
+}
+
+/* Texto largo (correos, códigos) no debe romper el layout */
+td, .detail-row__value, .recent-item__sub { overflow-wrap: anywhere; }
+
+/* Feedback de pulsación en elementos presionables */
+button:not(:disabled):active,
+.sidebar-item:active,
+.action-btn:active {
+  transform: scale(0.97);
+}
+button, .sidebar-item, .action-btn {
+  transition-property: background-color, border-color, color, box-shadow, transform, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+}
+
+/* Movimiento reducido: sin desplazamientos, se conservan fundidos */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in { animation: fadeOnly 150ms ease both; }
+  button:not(:disabled):active,
+  .sidebar-item:active,
+  .action-btn:active { transform: none; }
+  html { scroll-behavior: auto; }
+}
+@keyframes fadeOnly { from { opacity: 0; } }
 
 /* ── Focus global accesible ── */
 :focus-visible {

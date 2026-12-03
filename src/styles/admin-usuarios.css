@@ -36,6 +36,8 @@
 
 .admin-table-wrapper {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 
 .admin-table {
@@ -63,9 +65,13 @@
   vertical-align: middle;
 }
 
-.admin-table tbody tr:hover {
-  background: var(--bg-accent);
+@media (hover: hover) and (pointer: fine) {
+  .admin-table tbody tr:hover {
+    background: var(--bg-accent);
+  }
 }
+
+.admin-table th { white-space: nowrap; }
 
 .admin-table tbody tr:last-child td {
   border-bottom: none;
@@ -94,7 +100,7 @@
   color: var(--text-primary);
   cursor: pointer;
   outline: none;
-  transition: all 0.2s;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .role-select.role-ro {
@@ -144,11 +150,20 @@
   border: 1px solid rgba(239, 68, 68, 0.2);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.2s;
+  white-space: nowrap;
 }
 
-.btn-action-danger:hover {
-  background: rgba(239, 68, 68, 0.1);
+@media (hover: hover) and (pointer: fine) {
+  .btn-action-danger:hover {
+    background: rgba(239, 68, 68, 0.1);
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-usuarios-container { padding: 0; }
+  .admin-usuarios-search { max-width: none; }
+  .admin-table td { padding: 0.75rem; }
+  .btn-action-danger { min-height: 40px; }
 }
 
 .modal-warning-content {

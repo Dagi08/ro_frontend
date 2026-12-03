@@ -203,6 +203,7 @@
 /* ── Botones ── */
 .form-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   justify-content: flex-end;
   margin-top: 1rem;
@@ -222,12 +223,14 @@
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
   cursor: pointer;
-  transition: background var(--transition);
   box-shadow: var(--shadow-sm);
 }
 
-.btn-submit:hover:not(:disabled) {
-  background: var(--bg-primary-hover);
+@media (hover: hover) and (pointer: fine) {
+  .btn-submit:hover:not(:disabled),
+  .btn-primary:hover:not(:disabled) {
+    background: var(--bg-primary-hover);
+  }
 }
 
 .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -246,12 +249,13 @@
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
   cursor: pointer;
-  transition: background var(--transition);
 }
 
-.btn-secondary:hover {
-  background: var(--bg-accent);
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover {
+    background: var(--bg-accent);
+    color: var(--text-primary);
+  }
 }
 
 .btn-spinner {
@@ -271,7 +275,9 @@
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  overflow: hidden;
+  overflow-x: auto;              /* antes: hidden → recortaba columnas */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   width: 100%;
 }
 
@@ -279,6 +285,8 @@
   padding: 1rem 1.5rem;
   border-bottom: 1px solid var(--border-default);
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   align-items: center;
   justify-content: space-between;
   background: var(--bg-card);
@@ -297,6 +305,7 @@
   color: var(--text-muted-foreground);
   border-bottom: 1px solid var(--border-default);
   vertical-align: middle;
+  white-space: nowrap;
 }
 
 .evdp-table td {
@@ -308,12 +317,14 @@
 
 .evdp-table tr:last-child td { border-bottom: none; }
 
-.evdp-table tr:hover td {
-  background: var(--bg-accent);
+@media (hover: hover) and (pointer: fine) {
+  .evdp-table tr:hover td {
+    background: var(--bg-accent);
+  }
 }
 
-.evdp-table tr { 
-  transition: background var(--transition); 
+.evdp-table td {
+  transition: background-color 120ms ease;
 }
 
 .evdp-table tr.clickable {
@@ -322,6 +333,7 @@
 
 /* ── Código EVDP ── */
 .evdp-code {
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-weight: var(--font-medium);
   color: var(--text-primary);
@@ -329,6 +341,7 @@
 
 /* ── Status Badges ── */
 .status-badge {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   padding: 0.15rem 0.6rem;
@@ -435,4 +448,28 @@
   color: var(--text-muted-foreground);
   margin-top: 0.25rem;
   max-width: 400px;
+}
+
+/* ════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .detail-panel { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .form-section__body { grid-template-columns: minmax(0, 1fr); padding: 1rem; gap: 1rem; }
+  .col-span-2 { grid-column: 1 / -1; }
+  .form-section__header { padding: 1rem; }
+  .detail-section__header { padding: 1rem; font-size: var(--text-base); }
+  .detail-section__body { padding: 1rem; }
+
+  .evdp-table th { padding: 0.6rem 0.75rem; }
+  .evdp-table td { padding: 0.75rem; }
+
+  /* Botones de acción a todo el ancho: blancos táctiles grandes */
+  .form-actions > * { flex: 1 1 100%; }
+  .btn-submit, .btn-primary, .btn-secondary { min-height: 44px; }
+
+  .empty-state { padding: 2.5rem 1rem; }
 }

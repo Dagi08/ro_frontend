@@ -7,6 +7,12 @@ import { toast } from 'sonner';
 import { Layout } from '../components/Layout.jsx';
 import { TIPO_EVENTO, LINEAS_NEGOCIO, PROCESOS_RO } from '../constants/roData.js';
 import '../styles/evdp.styles.css';
+import mafLogoUrl from '../assets/maf-logo.svg';
+import mafLogoSvg from '../assets/maf-logo.svg?raw'; // inline en el PDF: no depende de que la imagen cargue antes de imprimir
+
+
+// Rejilla de hasta 2 columnas que colapsa a 1 en pantallas angostas (sin desborde)
+const GRID_2 = 'repeat(auto-fit, minmax(min(100%, max(240px, calc(50% - 1rem))), 1fr))';
 
 const API = `http://${window.location.hostname}:8000`;
 
@@ -433,7 +439,8 @@ export function EVDPRevision() {
         .header-left h2 { margin: 4px 0 0; font-size: 16px; text-transform: uppercase; }
         .header-left h3 { margin: 2px 0 0; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 2px; }
         .header-code { font-size: 11px; color: #666; font-weight: bold; }
-        .maf-logo { font-weight: 900; color: #c82333; font-size: 36px; font-style: italic; }
+        .maf-logo { flex-shrink: 0; }
+        .maf-logo svg { display: block; width: 110px; height: auto; }
         .section-wrapper { page-break-inside: avoid; margin-top: 16px; }
         .section-title { background: #e8f0fe; color: #1a3c7a; padding: 6px 10px; font-weight: bold; font-size: 12px; border-left: 4px solid #1a3c7a; margin: 0; }
         .section-body { background: #f8f9fa; padding: 12px; border: 1px solid #ddd; border-top: none; }
@@ -454,7 +461,7 @@ export function EVDPRevision() {
           <h2>Registro y Captura de Eventos de Pérdida</h2>
           <h3>Riesgo Operacional</h3>
         </div>
-        <div class="maf-logo">MAF</div>
+        <div class="maf-logo">${mafLogoSvg}</div>
       </div>
 
       <div class="section-wrapper">
@@ -661,7 +668,7 @@ export function EVDPRevision() {
 
           <div className="detail-panel" style={{ display: 'flex', flexDirection: 'column' }}>
             {/* Panel Superior: Información del usuario (Datos Generales + Descripción) */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '1.5rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(350px, 100%), 1fr))', gap: '1.5rem' }}>
 
               <div className="detail-section">
                 <div className="detail-section__header">Datos Generales</div>
@@ -670,7 +677,7 @@ export function EVDPRevision() {
                     <span className="detail-row__label">Reportado por</span>
                     <span className="detail-row__value">{selectedEvent.nombre_completo} ({selectedEvent.usuario}) el {formatDate(selectedEvent.fecha_registro)}</span>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: GRID_2, gap: '0.75rem' }}>
                     <div className="detail-row">
                       <span className="detail-row__label">Fecha Ocurrencia</span>
                       <span className="detail-row__value">{formatDate(selectedEvent.fecha_ocurrencia)}</span>
@@ -711,7 +718,7 @@ export function EVDPRevision() {
                       </span>
                     </div>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: GRID_2, gap: '0.75rem' }}>
                     <div className="detail-row">
                       <span className="detail-row__label">Contacto (Nombre)</span>
                       <span className="detail-row__value">{selectedEvent.contacto ? selectedEvent.contacto.split(' | ')[0] : ''}</span>
@@ -748,7 +755,7 @@ export function EVDPRevision() {
             <div style={{ width: '100%' }}>
               <div className="detail-section detail-section--admin" style={{ borderLeft: '4px solid var(--bg-primary)' }}>
                 <div className="detail-section__header">Análisis de Riesgo Operacional</div>
-                <form className="detail-section__body" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.2rem', alignItems: 'start' }} onSubmit={handleSubmitAnalysis}>
+                <form className="detail-section__body" style={{ display: 'grid', gridTemplateColumns: GRID_2, gap: '1.2rem', alignItems: 'start' }} onSubmit={handleSubmitAnalysis}>
 
                   <div className="field-group" style={{ gridColumn: '1 / -1' }}>
                     <label className="field-label field-label--required">Clasificación</label>
@@ -769,21 +776,21 @@ export function EVDPRevision() {
                   {form.calificacion_ro === 'Evento de Pérdida' && (
                     <div id="pdf-content" style={{ gridColumn: '1 / -1', backgroundColor: '#fff', border: '1px solid var(--border-default)', borderRadius: '8px', padding: '2rem', marginTop: '1rem', boxShadow: 'var(--shadow-sm)' }}>
                       {/* ENCABEZADO */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid var(--maf-red)', paddingBottom: '1rem', marginBottom: '2rem' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap-reverse', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', borderBottom: '2px solid var(--maf-red)', paddingBottom: '1rem', marginBottom: '2rem' }}>
                         <div>
                           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 'bold' }}>CÓDIGO DE IDENTIFICACIÓN: {formatCodigo(selectedEvent.codigo)}</div>
                           <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)', marginTop: '0.5rem', textTransform: 'uppercase' }}>Registro y Captura de Eventos de Pérdida</h2>
                           <h3 style={{ fontSize: '1rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '2px' }}>Riesgo Operacional</h3>
                         </div>
                         <div>
-                          <div style={{ fontWeight: '900', color: 'var(--maf-red)', fontSize: '2.5rem', fontStyle: 'italic', letterSpacing: '-1px', lineHeight: '1' }}>MAF</div>
+                          <img src={mafLogoUrl} alt="MAF" width="110" height="56" style={{ display: 'block', width: '110px', height: 'auto' }} />
                         </div>
                       </div>
 
                       {/* SECCIÓN I */}
                       <div style={{ marginBottom: '2rem' }}>
                         <h4 style={{ backgroundColor: 'var(--bg-accent)', color: 'var(--maf-blue)', padding: '0.5rem 1rem', fontWeight: 'bold', borderLeft: '4px solid var(--maf-blue)', fontSize: '0.9rem', marginBottom: '0' }}>1. DATOS PERSONALES DEL QUE REPORTA EL EVENTO</h4>
-                        <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '1.5rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', border: '1px solid var(--border-default)', borderTop: 'none' }}>
+                        <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '1.5rem', display: 'grid', gridTemplateColumns: GRID_2, gap: '1.5rem', border: '1px solid var(--border-default)', borderTop: 'none' }}>
                           <div className="detail-row">
                             <span className="detail-row__label">Apellidos y Nombre</span>
                             <span className="detail-row__value" style={{ fontWeight: '500' }}>{selectedEvent.nombre_completo}</span>
@@ -806,7 +813,7 @@ export function EVDPRevision() {
                       {/* SECCIÓN II */}
                       <div style={{ marginBottom: '2rem' }}>
                         <h4 style={{ backgroundColor: 'var(--bg-accent)', color: 'var(--maf-blue)', padding: '0.5rem 1rem', fontWeight: 'bold', borderLeft: '4px solid var(--maf-blue)', fontSize: '0.9rem', marginBottom: '0' }}>2. DESCRIPCIÓN DEL EVENTO</h4>
-                        <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '1.5rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', border: '1px solid var(--border-default)', borderTop: 'none' }}>
+                        <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '1.5rem', display: 'grid', gridTemplateColumns: GRID_2, gap: '1.5rem', border: '1px solid var(--border-default)', borderTop: 'none' }}>
                           <div className="field-group">
                             <label className="field-label">Fecha Ocurrencia</label>
                             <input className="field-input" type="date" max={`${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`} value={form.fecha_ocurrencia} onChange={e => set('fecha_ocurrencia', e.target.value)} />
@@ -870,7 +877,7 @@ export function EVDPRevision() {
                         {/* SECCIÓN III */}
                         <div style={{ marginBottom: '2rem' }}>
                           <h4 style={{ backgroundColor: 'var(--bg-accent)', color: 'var(--maf-blue)', padding: '0.5rem 1rem', fontWeight: 'bold', borderLeft: '4px solid var(--maf-blue)', fontSize: '0.9rem', marginBottom: '0' }}>3. CLASIFICACIÓN Y RESPONSABLES DEL PROCESO</h4>
-                          <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '1.5rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', border: '1px solid var(--border-default)', borderTop: 'none' }}>
+                          <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '1.5rem', display: 'grid', gridTemplateColumns: GRID_2, gap: '1.5rem', border: '1px solid var(--border-default)', borderTop: 'none' }}>
                             <div className="field-group">
                               <label className="field-label">Macroproceso</label>
                               <select className="field-select" value={form.macroproceso} onChange={e => set('macroproceso', e.target.value)}>
@@ -1179,7 +1186,7 @@ export function EVDPRevision() {
                                     {CUENTAS_CONTABLES.map(c => <option key={c.nombre} value={c.nombre}>{c.nombre}</option>)}
                                   </select>
                                 </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: GRID_2, gap: '1rem' }}>
                                   <div className="field-group">
                                     <label className="field-label">Cta. Contable</label>
                                     <input className="field-input field-input--disabled" type="text" value={form.cta_contable || ''} disabled />
@@ -1227,7 +1234,7 @@ export function EVDPRevision() {
                               Nota: Los siguientes campos deben ser llenados por el personal de riesgos
                             </div>
                             
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: GRID_2, gap: '1.5rem' }}>
                               <div className="field-group">
                                 <label className="field-label">Código de riesgo</label>
                                 <input className="field-input" type="text" placeholder="Ej: RSK00066" value={form.codigo_riesgo || ''} onChange={e => set('codigo_riesgo', e.target.value)} style={{ fontFamily: 'monospace', textTransform: 'uppercase' }} />
@@ -1244,11 +1251,14 @@ export function EVDPRevision() {
 
                               <div className="field-group" style={{ gridColumn: '1 / -1' }}>
                                 <label className="field-label">Nivel de exposición residual del riesgo</label>
-                                <div style={{ display: 'flex', gap: '1rem', marginTop: '0.5rem' }}>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.5rem' }}>
                                   {['Bajo', 'Medio', 'Alto', 'Extremo'].map(nivel => (
                                     <label key={nivel} style={{ 
                                       cursor: 'pointer', 
-                                      padding: '0.6rem 2rem', 
+                                      padding: '0.6rem 1.5rem',
+                                      minHeight: '44px',
+                                      display: 'inline-flex',
+                                      alignItems: 'center', 
                                       borderRadius: '6px', 
                                       border: form.nivel_exposicion === nivel ? `2px solid ${nivel === 'Bajo' ? '#218838' : nivel === 'Medio' ? '#e0a800' : nivel === 'Alto' ? '#e8590c' : '#c82333'}` : '1px solid var(--border-default)',
                                       backgroundColor: form.nivel_exposicion === nivel ? (nivel === 'Bajo' ? '#28a745' : nivel === 'Medio' ? '#ffc107' : nivel === 'Alto' ? '#fd7e14' : '#dc3545') : '#f8f9fa',
@@ -1278,7 +1288,7 @@ export function EVDPRevision() {
                         <div style={{ marginBottom: '2rem' }}>
                           <h4 style={{ backgroundColor: 'var(--bg-accent)', color: 'var(--maf-blue)', padding: '0.5rem 1rem', fontWeight: 'bold', borderLeft: '4px solid var(--maf-blue)', fontSize: '0.9rem', marginBottom: '0' }}>8. PLAN DE ACCIÓN</h4>
                           <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem', border: '1px solid var(--border-default)', borderTop: 'none' }}>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: GRID_2, gap: '1.5rem' }}>
                               <div className="field-group">
                                 <label className="field-label">Código de plan de acción</label>
                                 <input className="field-input" type="text" maxLength={100} value={form.plan_accion || ''} onChange={e => set('plan_accion', e.target.value)} />
@@ -1302,7 +1312,7 @@ export function EVDPRevision() {
                           </div>
                         </div>
 
-                        <div data-html2canvas-ignore="true" style={{ marginTop: '1rem', borderTop: '1px solid var(--border-default)', paddingTop: '1.5rem', display: 'flex', justifyContent: 'flex-end', gap: '1rem' }}>
+                        <div data-html2canvas-ignore="true" style={{ marginTop: '1rem', borderTop: '1px solid var(--border-default)', paddingTop: '1.5rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '1rem' }}>
                           <button type="button" className="btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', opacity: isFormComplete ? 1 : 0.4, cursor: isFormComplete ? 'pointer' : 'not-allowed', color: '#107c41', borderColor: '#107c41' }} onClick={isFormComplete ? handleGenerateExcel : undefined} disabled={!isFormComplete} title={!isFormComplete ? 'Completa todos los campos obligatorios para generar el Excel' : ''}>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="17"/><line x1="16" y1="13" x2="8" y2="17"/></svg>
                             Generar Excel

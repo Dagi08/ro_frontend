@@ -435,6 +435,9 @@ export function EVDPRevision() {
 
       // Validaciones Sección 5 - Importes
       if (!form.mb_moneda) { toast.error('Selecciona la Moneda del Monto Pérdida Bruta.'); return; }
+      if (parseComa(form.neta_soles) < 0) {
+        toast.warning('El monto total de Pérdida Neta es negativo. Verifica los montos ingresados.');
+      }
 
       // Validaciones Sección 6
       if (!form.estado_evento) { toast.error('Selecciona el Estado del Evento (Proceso de Recuperación).'); return; }

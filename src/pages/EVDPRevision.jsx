@@ -1,7 +1,7 @@
 /**
  * EVDPRevision.jsx — Vista de administración (RO) para revisión y análisis de eventos
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Layout } from '../components/Layout.jsx';
@@ -164,8 +164,16 @@ function PlanAccionSection({ form, set }) {
 function StatusBadge({ status }) {
   let cls = 'status-badge--pending';
   if (status === 'Pendiente') cls = 'status-badge--pending';
+  else if (status === 'En Proceso') cls = 'status-badge--analysis';
   else if (status === 'Finalizado') cls = 'status-badge--done';
   return <span className={`status-badge ${cls}`}>{status}</span>;
+}
+
+function DraftIndicator({ status }) {
+  if (status === 'saving') return <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', alignSelf: 'center' }}>Guardando borrador…</span>;
+  if (status === 'saved') return <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-success)', alignSelf: 'center' }}>✓ Borrador guardado</span>;
+  if (status === 'error') return <span style={{ fontSize: 'var(--text-xs)', color: 'var(--maf-red)', alignSelf: 'center' }}>No se pudo guardar el borrador</span>;
+  return null;
 }
 
 export function EVDPRevision() {
@@ -177,6 +185,9 @@ export function EVDPRevision() {
   const [loading, setLoading] = useState(true);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [showOgDesglose, setShowOgDesglose] = useState(false);
+  const [draftStatus, setDraftStatus] = useState(''); // '' | 'saving' | 'saved' | 'error'
+  const dirtyRef = useRef(false);
+  const autosaveTimerRef = useRef(null);
 
   const [form, setForm] = useState({
     calificacion_ro: '',
@@ -244,16 +255,18 @@ export function EVDPRevision() {
   };
 
   const handleSelect = async (code) => {
+    const tid = toast.loading('Cargando detalle...');
     try {
-      const tid = toast.loading('Cargando detalle...');
       const res = await fetch(`${API}/evdp/${code}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json();
-      toast.dismiss(tid);
       if (!res.ok) throw new Error(data.detail || 'Error al cargar detalles');
+      toast.dismiss(tid);
 
       setSelectedEvent(data);
+      dirtyRef.current = false;
+      setDraftStatus('');
       setForm({
         calificacion_ro: data.calificacion_ro || '',
         fecha_ocurrencia: data.fecha_ocurrencia || '',
@@ -310,11 +323,12 @@ export function EVDPRevision() {
         descripcion_recupero: data.descripcion_recupero || '',
       });
     } catch (err) {
-      toast.error('Error', { description: err.message });
+      toast.error('Error', { id: tid, description: err.message });
     }
   };
 
   const set = (field, val) => {
+    dirtyRef.current = true;
     setForm(prev => {
       const newForm = { ...prev, [field]: val };
 
@@ -395,6 +409,40 @@ export function EVDPRevision() {
     form.mr_monto, form.mr_tc,
     form.og_monto, form.og_tc
   ]);
+
+  // Autoguardado del análisis: guarda un borrador parcial (sin exigir campos
+  // obligatorios) unos segundos después de que el analista deja de escribir,
+  // así no se pierde el avance si vuelve a retomarlo otro día.
+  const saveDraft = async () => {
+    if (!selectedEvent || !form.calificacion_ro) return;
+    setDraftStatus('saving');
+    try {
+      const res = await fetch(`${API}/evdp/${selectedEvent.codigo}/analysis`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ ...form, draft: true }),
+      });
+      setDraftStatus(res.ok ? 'saved' : 'error');
+    } catch {
+      setDraftStatus('error');
+    }
+  };
+
+  useEffect(() => {
+    if (!selectedEvent || !dirtyRef.current) return;
+    if (selectedEvent.estado_revision === 'Finalizado') return;
+
+    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    autosaveTimerRef.current = setTimeout(() => {
+      dirtyRef.current = false;
+      saveDraft();
+    }, 4000);
+
+    return () => clearTimeout(autosaveTimerRef.current);
+  }, [form, selectedEvent]);
 
   const handleSubmitAnalysis = async (e) => {
     e.preventDefault();
@@ -875,7 +923,8 @@ export function EVDPRevision() {
                         <PlanAccionSection form={form} set={set} />
                       </div>
 
-                      <div style={{ gridColumn: '1 / -1', marginTop: '1rem', borderTop: '1px solid var(--border-default)', paddingTop: '1.5rem', display: 'flex', justifyContent: 'flex-end' }}>
+                      <div style={{ gridColumn: '1 / -1', marginTop: '1rem', borderTop: '1px solid var(--border-default)', paddingTop: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '1rem' }}>
+                        <DraftIndicator status={draftStatus} />
                         <button type="submit" className="btn-submit">Guardar Análisis</button>
                       </div>
                     </>
@@ -1403,6 +1452,7 @@ export function EVDPRevision() {
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                             Generar PDF
                           </button>
+                          <DraftIndicator status={draftStatus} />
                           <button type="submit" className="btn-submit">Guardar Análisis</button>
                         </div>
                       </div>

@@ -25,6 +25,7 @@ const formatDate = (dateStr) => {
 function StatusBadge({ status }) {
   let cls = 'status-badge--pending';
   if (status === 'Pendiente') cls = 'status-badge--pending';
+  else if (status === 'En Proceso') cls = 'status-badge--analysis';
   else if (status === 'Finalizado') cls = 'status-badge--done';
   return <span className={`status-badge ${cls}`}>{status}</span>;
 }

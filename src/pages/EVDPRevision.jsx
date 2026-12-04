@@ -59,6 +59,9 @@ const parseComa = (val) => {
 
 const formatComa = (num) => Number(num).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+// Filtra cualquier caracter que no sea dígito, punto o coma (acepta decimales con "," o ".")
+const onlyMontoChars = (val) => val.replace(/[^0-9.,]/g, '');
+
 const formatCodigo = (codigo) => {
   if (!codigo) return '';
   const parts = codigo.split('-');
@@ -1163,12 +1166,12 @@ export function EVDPRevision() {
                                               <td style={{ padding: '0.5rem', border: '1px solid var(--border-default)' }}>
                                                 <input className="field-input" type="text" placeholder="0,00" style={{ textAlign: 'right', margin: 0, padding: '0.35rem 0.5rem', width: '100%', backgroundColor: isDesgloseActive ? '#e9ecef' : '#fff' }} 
                                                   disabled={isDesgloseActive}
-                                                  value={form[`${pfx}_monto`]} onChange={e => set(`${pfx}_monto`, e.target.value)} />
+                                                  value={form[`${pfx}_monto`]} onChange={e => set(`${pfx}_monto`, onlyMontoChars(e.target.value))} />
                                               </td>
                                               <td style={{ padding: '0.5rem', border: '1px solid var(--border-default)' }}>
                                                 <input className="field-input" type="text" placeholder="1" style={{ textAlign: 'right', margin: 0, padding: '0.35rem 0.5rem', width: '100%', backgroundColor: (isOg || form[`${pfx}_moneda`] === 'Soles') ? '#e9ecef' : '#fff' }} 
                                                   disabled={isOg || form[`${pfx}_moneda`] === 'Soles'}
-                                                  value={(isOg || form[`${pfx}_moneda`] === 'Soles') ? '1' : form[`${pfx}_tc`]} onChange={e => set(`${pfx}_tc`, e.target.value)} />
+                                                  value={(isOg || form[`${pfx}_moneda`] === 'Soles') ? '1' : form[`${pfx}_tc`]} onChange={e => set(`${pfx}_tc`, onlyMontoChars(e.target.value))} />
                                               </td>
                                               <td style={{ padding: '0.75rem', border: '1px solid var(--border-default)', textAlign: 'right', backgroundColor: 'var(--bg-secondary)', fontWeight: '500' }}>
                                                 {formatComa((parseComa(form[`${pfx}_monto`]) * ((isOg || form[`${pfx}_moneda`] === 'Soles') ? 1 : (form[`${pfx}_tc`] ? parseComa(form[`${pfx}_tc`]) : 1))))}
@@ -1222,10 +1225,10 @@ export function EVDPRevision() {
                                                                   <input className="field-input" type="text" style={{ margin: 0, padding: '0.25rem', textAlign: 'center', backgroundColor: item.moneda === 'Otros' ? '#fff' : '#e9ecef' }} disabled={item.moneda !== 'Otros'} value={itemSimbolo} onChange={e => handleOgDetalleChange(idx, 'simbolo', e.target.value)} />
                                                                 </td>
                                                                 <td style={{ padding: '0.25rem', borderBottom: '1px solid #eee' }}>
-                                                                  <input className="field-input" type="text" placeholder="0,00" style={{ margin: 0, padding: '0.25rem', textAlign: 'right' }} value={item.monto} onChange={e => handleOgDetalleChange(idx, 'monto', e.target.value)} />
+                                                                  <input className="field-input" type="text" placeholder="0,00" style={{ margin: 0, padding: '0.25rem', textAlign: 'right' }} value={item.monto} onChange={e => handleOgDetalleChange(idx, 'monto', onlyMontoChars(e.target.value))} />
                                                                 </td>
                                                                 <td style={{ padding: '0.25rem', borderBottom: '1px solid #eee' }}>
-                                                                  <input className="field-input" type="text" placeholder="1" style={{ margin: 0, padding: '0.25rem', textAlign: 'right', backgroundColor: isItemSoles ? '#e9ecef' : '#fff' }} disabled={isItemSoles} value={itemTC} onChange={e => handleOgDetalleChange(idx, 'tc', e.target.value)} />
+                                                                  <input className="field-input" type="text" placeholder="1" style={{ margin: 0, padding: '0.25rem', textAlign: 'right', backgroundColor: isItemSoles ? '#e9ecef' : '#fff' }} disabled={isItemSoles} value={itemTC} onChange={e => handleOgDetalleChange(idx, 'tc', onlyMontoChars(e.target.value))} />
                                                                 </td>
                                                                 <td style={{ padding: '0.25rem', borderBottom: '1px solid #eee', textAlign: 'right', fontWeight: 'bold' }}>
                                                                   {formatComa(itemSoles)}

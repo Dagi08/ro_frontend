@@ -473,3 +473,80 @@
 
   .empty-state { padding: 2.5rem 1rem; }
 }
+
+/* ════════════════════════════════════════════
+   REGISTRO CONSOLIDADO
+   ════════════════════════════════════════════ */
+.consolidado-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 1rem;
+  align-items: end;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.consolidado-filters__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+.field-select:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.consolidado-section { margin-bottom: 2rem; }
+.consolidado-section__header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+.consolidado-section__title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+}
+.consolidado-sub {
+  font-size: var(--text-xs);
+  color: var(--text-muted-foreground);
+}
+.consolidado-empty {
+  text-align: center;
+  padding: 2rem 1rem !important;
+  color: var(--text-muted-foreground) !important;
+  white-space: normal;
+}
+.consolidado-clamp {
+  max-width: 320px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.evdp-table tbody tr { transition: opacity 120ms ease; }
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.pagination__info {
+  font-size: var(--text-sm);
+  color: var(--text-muted-foreground);
+  font-variant-numeric: tabular-nums; /* el texto no cambia de ancho al paginar */
+}
+.pagination__controls { display: flex; gap: 0.5rem; }
+
+@media (max-width: 640px) {
+  .consolidado-filters { padding: 1rem; }
+  .consolidado-filters__actions > * { flex: 1 1 100%; }
+  .pagination__controls { width: 100%; }
+  .pagination__controls > * { flex: 1; }
+}

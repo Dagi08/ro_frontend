@@ -44,6 +44,15 @@ src/
 
 ## Historial de cambios
 
+### Registro consolidado (`RegistroConsolidado.jsx`, ruta `/evdp/consolidado`)
+
+Nueva opción **Registro Consolidado** en el menú del Analista RO:
+
+- **Filtros:** mes, año (de registro), clasificación, estado (Abierto / Cerrado) y tipo de evento nivel 1 y nivel 2 (el nivel 2 depende del 1).
+- **Tablas:** una para Eventos de Pérdida y otra para Incidentes, cada una con su propia **paginación de 20**, ordenadas del más reciente al más antiguo. Al elegir una clasificación se muestra solo su tabla.
+- **Exportar a Excel:** descarga el `.xlsx` con los filtros aplicados.
+- Al hacer clic en una fila se abre el análisis del registro.
+
 ### Análisis RO — Evento de Pérdida (`EVDPRevision.jsx`)
 
 #### Campos nuevos en el formulario

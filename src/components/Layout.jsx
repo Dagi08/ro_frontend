@@ -11,6 +11,7 @@ const BREADCRUMBS = {
   '/evdp/nuevo':      ['Eventos de Pérdida', 'Registrar Evento'],
   '/evdp/mis-eventos':['Eventos de Pérdida', 'Mis Eventos'],
   '/evdp/revision':   ['Administración RO',  'Revisión EVDP'],
+  '/evdp/consolidado':['Administración RO',  'Registro Consolidado'],
 };
 
 export function Layout({ children, title, subtitle }) {

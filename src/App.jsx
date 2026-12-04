@@ -5,6 +5,7 @@ import Dashboard  from './pages/Dashboard.jsx';
 import EVDPForm   from './pages/EVDPForm.jsx';
 import EVDPMisEventos from './pages/EVDPMisEventos.jsx';
 import EVDPRevision from './pages/EVDPRevision.jsx';
+import RegistroConsolidado from './pages/RegistroConsolidado.jsx';
 import AdminConfig  from './pages/AdminConfig.jsx';
 import AdminUsuarios from './pages/AdminUsuarios.jsx';
 import ChangePassword from './pages/ChangePassword.jsx';
@@ -47,6 +48,7 @@ function App() {
 
         {/* Rutas exclusivas de Admin */}
         <Route path="/evdp/revision"     element={<AdminRoute><EVDPRevision /></AdminRoute>} />
+        <Route path="/evdp/consolidado"  element={<AdminRoute><RegistroConsolidado /></AdminRoute>} />
         <Route path="/admin/config"      element={<AdminRoute><AdminConfig /></AdminRoute>} />
         <Route path="/admin/usuarios"    element={<AdminRoute><AdminUsuarios /></AdminRoute>} />
         

@@ -43,24 +43,26 @@ const CUENTAS_CONTABLES = [
   { nombre: "Sanciones administrativas y fiscales (63.21)", cuenta: "63.21.03.01.01.00.00.00.00.00" }
 ];
 
+// Formato unificado de montos en toda la app: "," para miles y "." para decimales (ej. 1,234.56)
 const parseComa = (val) => {
   if (!val) return 0;
-  let str = val.toString().trim();
-  if (str.includes('.') && str.includes(',')) {
-    const lastDot = str.lastIndexOf('.');
-    const lastComma = str.lastIndexOf(',');
-    if (lastComma > lastDot) return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
-    else return parseFloat(str.replace(/,/g, '')) || 0;
-  }
-  if (str.includes(',')) return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
-  if ((str.match(/\./g) || []).length > 1) return parseFloat(str.replace(/\./g, '')) || 0;
+  const str = val.toString().trim().replace(/,/g, '');
   return parseFloat(str) || 0;
 };
 
-const formatComa = (num) => Number(num).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const formatComa = (num) => Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-// Filtra cualquier caracter que no sea dígito, punto o coma (acepta decimales con "," o ".")
-const onlyMontoChars = (val) => val.replace(/[^0-9.,]/g, '');
+// Formatea el monto mientras se escribe: "," para miles y "." para decimales (ej. 1,234.56)
+const formatMontoInput = (raw) => {
+  let clean = raw.replace(/[^0-9.]/g, '');
+  const firstDot = clean.indexOf('.');
+  if (firstDot !== -1) {
+    clean = clean.slice(0, firstDot + 1) + clean.slice(firstDot + 1).replace(/\./g, '');
+  }
+  const [intPart, decPart] = clean.split('.');
+  const formattedInt = intPart ? Number(intPart).toLocaleString('en-US') : '';
+  return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+};
 
 const formatCodigo = (codigo) => {
   if (!codigo) return '';
@@ -512,7 +514,7 @@ export function EVDPRevision() {
                   <td style="padding:2px; border-bottom:1px solid #eee;">${it.concepto || '-'}</td>
                   <td style="text-align:center; padding:2px; border-bottom:1px solid #eee;">${it.moneda || 'Soles'}</td>
                   <td style="text-align:center; padding:2px; border-bottom:1px solid #eee;">${it.moneda !== 'Otros' && it.moneda ? getSimbolo(it.moneda) : (it.simbolo || 'S/')}</td>
-                  <td style="text-align:right; padding:2px; border-bottom:1px solid #eee;">${it.monto || '0,00'}</td>
+                  <td style="text-align:right; padding:2px; border-bottom:1px solid #eee;">${it.monto || '0.00'}</td>
                   <td style="text-align:right; padding:2px; border-bottom:1px solid #eee;">${it.moneda === 'Soles' ? '1' : (it.tc || '1')}</td>
                   <td style="text-align:right; padding:2px; border-bottom:1px solid #eee;">${formatComa(itemSoles)}</td>
                 </tr>`;
@@ -601,9 +603,9 @@ export function EVDPRevision() {
           <table class="importes">
             <thead><tr><th style="text-align:left;">Concepto</th><th>Moneda</th><th>Símbolo</th><th style="text-align:right;">Monto</th><th style="text-align:right;">T.C.</th><th style="text-align:right;">Monto en Soles</th></tr></thead>
             <tbody>
-              <tr><td>Monto Pérdida Bruta</td><td style="text-align:center;">${form.mb_moneda || '-'}</td><td style="text-align:center;">${form.mb_moneda === 'Otros' ? form.mb_simbolo : getSimbolo(form.mb_moneda)}</td><td style="text-align:right;">${form.mb_monto || '0,00'}</td><td style="text-align:right;">${form.mb_tc || '1'}</td><td style="text-align:right;">${formatComa(mbSoles)}</td></tr>
-              <tr><td>Monto Recupero</td><td style="text-align:center;">${form.mr_moneda || '-'}</td><td style="text-align:center;">${form.mr_moneda === 'Otros' ? form.mr_simbolo : getSimbolo(form.mr_moneda)}</td><td style="text-align:right;">${form.mr_monto || '0,00'}</td><td style="text-align:right;">${form.mr_tc || '1'}</td><td style="text-align:right;">${formatComa(mrSoles)}</td></tr>
-              <tr><td>Otros Gastos</td><td style="text-align:center;">${form.og_moneda || '-'}</td><td style="text-align:center;">${form.og_moneda === 'Otros' ? form.og_simbolo : getSimbolo(form.og_moneda)}</td><td style="text-align:right;">${form.og_monto || '0,00'}</td><td style="text-align:right;">${form.og_tc || '1'}</td><td style="text-align:right;">${formatComa(ogSoles)}</td></tr>
+              <tr><td>Monto Pérdida Bruta</td><td style="text-align:center;">${form.mb_moneda || '-'}</td><td style="text-align:center;">${form.mb_moneda === 'Otros' ? form.mb_simbolo : getSimbolo(form.mb_moneda)}</td><td style="text-align:right;">${form.mb_monto || '0.00'}</td><td style="text-align:right;">${form.mb_tc || '1'}</td><td style="text-align:right;">${formatComa(mbSoles)}</td></tr>
+              <tr><td>Monto Recupero</td><td style="text-align:center;">${form.mr_moneda || '-'}</td><td style="text-align:center;">${form.mr_moneda === 'Otros' ? form.mr_simbolo : getSimbolo(form.mr_moneda)}</td><td style="text-align:right;">${form.mr_monto || '0.00'}</td><td style="text-align:right;">${form.mr_tc || '1'}</td><td style="text-align:right;">${formatComa(mrSoles)}</td></tr>
+              <tr><td>Otros Gastos</td><td style="text-align:center;">${form.og_moneda || '-'}</td><td style="text-align:center;">${form.og_moneda === 'Otros' ? form.og_simbolo : getSimbolo(form.og_moneda)}</td><td style="text-align:right;">${form.og_monto || '0.00'}</td><td style="text-align:right;">${form.og_tc || '1'}</td><td style="text-align:right;">${formatComa(ogSoles)}</td></tr>
               ${ogDetalleHTML}
               <tr class="neta-row"><td colspan="5" style="font-size:12px;">Monto Pérdida Neta Total (S/.)</td><td style="text-align:right; font-size:13px;">${formatComa(netaSoles)}</td></tr>
             </tbody>
@@ -785,7 +787,7 @@ export function EVDPRevision() {
                   </div>
                   <div className="detail-row">
                     <span className="detail-row__label">Área / Proceso</span>
-                    <span className="detail-row__value">{selectedEvent.area_unidad}{selectedEvent.unidad ? ` - ${selectedEvent.unidad}` : ''} — {selectedEvent.proceso_afectado}</span>
+                    <span className="detail-row__value">{selectedEvent.area_unidad}{selectedEvent.unidad ? ` - ${selectedEvent.unidad}` : ''} — {selectedEvent.macroproceso_afectado}{selectedEvent.macroproceso_afectado ? ' / ' : ''}{selectedEvent.proceso_afectado}</span>
                   </div>
                 </div>
               </div>
@@ -1172,14 +1174,14 @@ export function EVDPRevision() {
                                                   onChange={e => set(`${pfx}_simbolo`, e.target.value)} />
                                               </td>
                                               <td style={{ padding: '0.5rem', border: '1px solid var(--border-default)' }}>
-                                                <input className="field-input" type="text" placeholder="0,00" style={{ textAlign: 'right', margin: 0, padding: '0.35rem 0.5rem', width: '100%', backgroundColor: isDesgloseActive ? '#e9ecef' : '#fff' }} 
+                                                <input className="field-input" type="text" placeholder="0.00" style={{ textAlign: 'right', margin: 0, padding: '0.35rem 0.5rem', width: '100%', backgroundColor: isDesgloseActive ? '#e9ecef' : '#fff' }}
                                                   disabled={isDesgloseActive}
-                                                  value={form[`${pfx}_monto`]} onChange={e => set(`${pfx}_monto`, onlyMontoChars(e.target.value))} />
+                                                  value={form[`${pfx}_monto`]} onChange={e => set(`${pfx}_monto`, formatMontoInput(e.target.value))} />
                                               </td>
                                               <td style={{ padding: '0.5rem', border: '1px solid var(--border-default)' }}>
                                                 <input className="field-input" type="text" placeholder="1" style={{ textAlign: 'right', margin: 0, padding: '0.35rem 0.5rem', width: '100%', backgroundColor: (isOg || form[`${pfx}_moneda`] === 'Soles') ? '#e9ecef' : '#fff' }} 
                                                   disabled={isOg || form[`${pfx}_moneda`] === 'Soles'}
-                                                  value={(isOg || form[`${pfx}_moneda`] === 'Soles') ? '1' : form[`${pfx}_tc`]} onChange={e => set(`${pfx}_tc`, onlyMontoChars(e.target.value))} />
+                                                  value={(isOg || form[`${pfx}_moneda`] === 'Soles') ? '1' : form[`${pfx}_tc`]} onChange={e => set(`${pfx}_tc`, formatMontoInput(e.target.value))} />
                                               </td>
                                               <td style={{ padding: '0.75rem', border: '1px solid var(--border-default)', textAlign: 'right', backgroundColor: 'var(--bg-secondary)', fontWeight: '500' }}>
                                                 {formatComa((parseComa(form[`${pfx}_monto`]) * ((isOg || form[`${pfx}_moneda`] === 'Soles') ? 1 : (form[`${pfx}_tc`] ? parseComa(form[`${pfx}_tc`]) : 1))))}
@@ -1233,10 +1235,10 @@ export function EVDPRevision() {
                                                                   <input className="field-input" type="text" style={{ margin: 0, padding: '0.25rem', textAlign: 'center', backgroundColor: item.moneda === 'Otros' ? '#fff' : '#e9ecef' }} disabled={item.moneda !== 'Otros'} value={itemSimbolo} onChange={e => handleOgDetalleChange(idx, 'simbolo', e.target.value)} />
                                                                 </td>
                                                                 <td style={{ padding: '0.25rem', borderBottom: '1px solid #eee' }}>
-                                                                  <input className="field-input" type="text" placeholder="0,00" style={{ margin: 0, padding: '0.25rem', textAlign: 'right' }} value={item.monto} onChange={e => handleOgDetalleChange(idx, 'monto', onlyMontoChars(e.target.value))} />
+                                                                  <input className="field-input" type="text" placeholder="0.00" style={{ margin: 0, padding: '0.25rem', textAlign: 'right' }} value={item.monto} onChange={e => handleOgDetalleChange(idx, 'monto', formatMontoInput(e.target.value))} />
                                                                 </td>
                                                                 <td style={{ padding: '0.25rem', borderBottom: '1px solid #eee' }}>
-                                                                  <input className="field-input" type="text" placeholder="1" style={{ margin: 0, padding: '0.25rem', textAlign: 'right', backgroundColor: isItemSoles ? '#e9ecef' : '#fff' }} disabled={isItemSoles} value={itemTC} onChange={e => handleOgDetalleChange(idx, 'tc', onlyMontoChars(e.target.value))} />
+                                                                  <input className="field-input" type="text" placeholder="1" style={{ margin: 0, padding: '0.25rem', textAlign: 'right', backgroundColor: isItemSoles ? '#e9ecef' : '#fff' }} disabled={isItemSoles} value={itemTC} onChange={e => handleOgDetalleChange(idx, 'tc', formatMontoInput(e.target.value))} />
                                                                 </td>
                                                                 <td style={{ padding: '0.25rem', borderBottom: '1px solid #eee', textAlign: 'right', fontWeight: 'bold' }}>
                                                                   {formatComa(itemSoles)}

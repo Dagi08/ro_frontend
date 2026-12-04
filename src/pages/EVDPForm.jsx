@@ -15,7 +15,19 @@ const GRID_2 = 'repeat(auto-fit, minmax(min(100%, max(240px, calc(50% - 1rem))),
 
 const API = `http://${window.location.hostname}:8003`;
 
-const PROCESOS = Array.from(new Set(PROCESOS_RO.map(p => p.macro)));
+const MACROPROCESOS = Array.from(new Set(PROCESOS_RO.map(p => p.macro)));
+
+// Formatea el monto mientras se escribe: "," para miles y "." para decimales (ej. 1,234.56)
+const formatMontoInput = (raw) => {
+  let clean = raw.replace(/[^0-9.]/g, '');
+  const firstDot = clean.indexOf('.');
+  if (firstDot !== -1) {
+    clean = clean.slice(0, firstDot + 1) + clean.slice(firstDot + 1).replace(/\./g, '');
+  }
+  const [intPart, decPart] = clean.split('.');
+  const formattedInt = intPart ? Number(intPart).toLocaleString('en-US') : '';
+  return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+};
 
 const getLocalToday = () => {
   const d = new Date();
@@ -31,6 +43,7 @@ const initialForm = {
   fecha_deteccion:   today,
   area_unidad:       '',
   unidad:            '',
+  macroproceso_afectado: '',
   proceso_afectado:  '',
   descripcion_corta: '',
   descripcion:       '',
@@ -92,9 +105,10 @@ export function EVDPForm() {
           e.fecha_deteccion = 'Debe ser mayor o igual a la ocurrencia';
         }
       }
-      if (!form.area_unidad.trim())e.area_unidad       = 'Requerido';
-      if (!form.unidad.trim())     e.unidad            = 'Selecciona una unidad';
-      if (!form.proceso_afectado)  e.proceso_afectado  = 'Selecciona un proceso';
+      if (!form.area_unidad.trim())      e.area_unidad           = 'Requerido';
+      if (!form.unidad.trim())           e.unidad                = 'Selecciona una unidad';
+      if (!form.macroproceso_afectado)   e.macroproceso_afectado = 'Selecciona un macroproceso';
+      if (!form.proceso_afectado)        e.proceso_afectado      = 'Selecciona un proceso';
     } else if (s === 2) {
       if (!form.descripcion_corta.trim()) e.descripcion_corta = 'Describe brevemente el incidente';
       if (!form.descripcion.trim())       e.descripcion       = 'Describe detalladamente el incidente';
@@ -105,6 +119,8 @@ export function EVDPForm() {
         const validMontos = montos.some(m => m.monto.trim() !== '');
         if (!validMontos) {
           e.impacto_economico = 'Debes agregar al menos un monto válido';
+        } else if (montos.some(m => m.monto.trim() !== '' && !m.concepto.trim())) {
+          e.impacto_economico = 'Debes indicar el Concepto de cada monto ingresado';
         }
       }
     } else if (s === 4) {
@@ -146,7 +162,7 @@ export function EVDPForm() {
       toast.error('Hay campos incompletos. Revisa los pasos resaltados.');
       
       // Auto-regresar al primer paso que tenga errores
-      if (errs.fecha_ocurrencia || errs.fecha_deteccion || errs.area_unidad || errs.unidad || errs.proceso_afectado) {
+      if (errs.fecha_ocurrencia || errs.fecha_deteccion || errs.area_unidad || errs.unidad || errs.macroproceso_afectado || errs.proceso_afectado) {
         setStep(1);
       } else if (errs.descripcion_corta || errs.descripcion) {
         setStep(2);
@@ -223,6 +239,8 @@ export function EVDPForm() {
     }
   };
 
+  const procesosFiltrados = PROCESOS_RO.filter(p => p.macro === form.macroproceso_afectado);
+
   return (
     <Layout title="Registrar Evento de Pérdida" subtitle="Complete todos los campos obligatorios (*) y envíe el formulario al equipo de Riesgo Operacional.">
       <div className="animate-in" style={{ maxWidth: '850px', margin: '0 auto', width: '100%' }}>
@@ -283,13 +301,29 @@ export function EVDPForm() {
                 </div>
 
                 <div className="field-group">
+                  <label className="field-label field-label--required">Macroproceso afectado</label>
+                  <select className={`field-select${errors.macroproceso_afectado ? ' field-select--error' : ''}`}
+                    value={form.macroproceso_afectado} onChange={e => { set('macroproceso_afectado', e.target.value); set('proceso_afectado', ''); }}>
+                    <option value="">Selecciona un macroproceso…</option>
+                    {MACROPROCESOS.map(m => {
+                      const cleanLabel = m.replace(/^[A-Z0-9]+\.\s*/, '');
+                      return <option key={m} value={m}>{cleanLabel}</option>;
+                    })}
+                  </select>
+                  {errors.macroproceso_afectado && <span className="field-error">{errors.macroproceso_afectado}</span>}
+                </div>
+
+                <div className="field-group">
                   <label className="field-label field-label--required">Proceso afectado</label>
                   <select className={`field-select${errors.proceso_afectado ? ' field-select--error' : ''}`}
-                    value={form.proceso_afectado} onChange={e => set('proceso_afectado', e.target.value)}>
-                    <option value="">Selecciona un proceso…</option>
-                    {PROCESOS.map(p => {
-                      const cleanLabel = p.replace(/^[A-Z0-9]+\.\s*/, '');
-                      return <option key={p} value={p}>{cleanLabel}</option>;
+                    value={form.proceso_afectado}
+                    onChange={e => set('proceso_afectado', e.target.value)}
+                    disabled={!form.macroproceso_afectado}
+                  >
+                    <option value="">{form.macroproceso_afectado ? 'Selecciona un proceso…' : 'Primero selecciona un macroproceso'}</option>
+                    {procesosFiltrados.map(p => {
+                      const cleanLabel = p.proceso.replace(/^[A-Z0-9.]+\.\s*/, '');
+                      return <option key={p.proceso} value={p.proceso}>{cleanLabel}</option>;
                     })}
                   </select>
                   {errors.proceso_afectado && <span className="field-error">{errors.proceso_afectado}</span>}
@@ -399,17 +433,15 @@ export function EVDPForm() {
                               }} />
                           )}
                           
-                          <input className="field-input" type="number" min="0" step="0.01" style={{ flex: 1, minWidth: '100px' }}
-                            onWheel={e => e.target.blur()}
-                            onKeyDown={e => ['e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
+                          <input className="field-input" type="text" inputMode="decimal" style={{ flex: 1, minWidth: '100px' }}
                             placeholder="Monto" value={m.monto}
                             onChange={e => {
                               const newMontos = [...montos];
-                              newMontos[i].monto = e.target.value;
+                              newMontos[i].monto = formatMontoInput(e.target.value);
                               setMontos(newMontos);
                             }} />
 
-                          <input className="field-input" type="text" placeholder="Concepto (Ej: Multa)" style={{ flex: 2, minWidth: '150px' }}
+                          <input className={`field-input${errors.impacto_economico && m.monto.trim() !== '' && !m.concepto.trim() ? ' field-input--error' : ''}`} type="text" placeholder="Concepto (Ej: Multa) *" style={{ flex: 2, minWidth: '150px' }}
                             value={m.concepto} onChange={e => {
                               const newMontos = [...montos];
                               newMontos[i].concepto = e.target.value;

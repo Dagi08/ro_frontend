@@ -84,7 +84,7 @@ export function EVDPMisEventos() {
               </thead>
               <tbody>
                 {events.map(ev => (
-                  <tr key={ev.codigo} onClick={() => navigate(`/evdp/revision?codigo=${ev.codigo}`)} style={{ cursor: 'pointer' }}>
+                  <tr key={ev.codigo} onClick={() => navigate(`/evdp/detalle?codigo=${ev.codigo}`)} style={{ cursor: 'pointer' }}>
                     <td><span className="evdp-code">{ev.codigo}</span></td>
                     <td>{formatDate(ev.fecha_registro).split(' ')[0]}</td>
                     <td style={{ fontWeight: 'var(--font-medium)' }}>{ev.proceso_afectado}</td>

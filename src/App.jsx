@@ -4,6 +4,7 @@ import LoginForm  from './components/LoginForm.jsx';
 import Dashboard  from './pages/Dashboard.jsx';
 import EVDPForm   from './pages/EVDPForm.jsx';
 import EVDPMisEventos from './pages/EVDPMisEventos.jsx';
+import EVDPDetalle from './pages/EVDPDetalle.jsx';
 import EVDPRevision from './pages/EVDPRevision.jsx';
 import RegistroConsolidado from './pages/RegistroConsolidado.jsx';
 import AdminConfig  from './pages/AdminConfig.jsx';
@@ -45,6 +46,7 @@ function App() {
         <Route path="/dashboard"         element={<PrivateRoute><Dashboard /></PrivateRoute>} />
         <Route path="/evdp/nuevo"        element={<PrivateRoute><EVDPForm /></PrivateRoute>} />
         <Route path="/evdp/mis-eventos"  element={<PrivateRoute><EVDPMisEventos /></PrivateRoute>} />
+        <Route path="/evdp/detalle"      element={<PrivateRoute><EVDPDetalle /></PrivateRoute>} />
 
         {/* Rutas exclusivas de Admin */}
         <Route path="/evdp/revision"     element={<AdminRoute><EVDPRevision /></AdminRoute>} />

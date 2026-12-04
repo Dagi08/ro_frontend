@@ -211,17 +211,17 @@ export function RegistroConsolidado() {
         {/* Filtros */}
         <div className="consolidado-filters">
           <div className="field-group">
-            <label className="field-label" htmlFor="f-mes">Mes</label>
-            <select id="f-mes" className="field-select" value={filtros.mes} onChange={e => setFiltro('mes', e.target.value)}>
-              <option value="">Todos</option>
-              {MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-            </select>
-          </div>
-          <div className="field-group">
             <label className="field-label" htmlFor="f-anio">Año</label>
             <select id="f-anio" className="field-select" value={filtros.anio} onChange={e => setFiltro('anio', e.target.value)}>
               <option value="">Todos</option>
               {ANIOS.map(a => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </div>
+          <div className="field-group">
+            <label className="field-label" htmlFor="f-mes">Mes</label>
+            <select id="f-mes" className="field-select" value={filtros.mes} onChange={e => setFiltro('mes', e.target.value)}>
+              <option value="">Todos</option>
+              {MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
             </select>
           </div>
           <div className="field-group">

@@ -43,11 +43,46 @@ const CUENTAS_CONTABLES = [
   { nombre: "Sanciones administrativas y fiscales (63.21)", cuenta: "63.21.03.01.01.00.00.00.00.00" }
 ];
 
-// Formato unificado de montos en toda la app: "," para miles y "." para decimales (ej. 1,234.56)
+// Formato unificado de montos en toda la app: "," para miles y "." para decimales (ej. 1,234.56).
+// También entiende el formato antiguo (coma decimal: "150,5" / "1.234,56") de los análisis
+// guardados antes del cambio, para no leerlos mal.
 const parseComa = (val) => {
-  if (!val) return 0;
-  const str = val.toString().trim().replace(/,/g, '');
-  return parseFloat(str) || 0;
+  if (val === null || val === undefined) return 0;
+  let s = val.toString().trim().replace(/\s/g, '');
+  if (!s) return 0;
+  const lastDot = s.lastIndexOf('.');
+  const lastComma = s.lastIndexOf(',');
+  if (lastDot !== -1 && lastComma !== -1) {
+    // El separador que va al final es el decimal
+    s = lastComma > lastDot ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  } else if (lastComma !== -1) {
+    // Solo comas: miles si todos los grupos son de 3 dígitos (1,234 / 1,234,567); si no, coma decimal antigua (150,5)
+    s = /^-?\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, '') : s.replace(/,(?=.*,)/g, '').replace(',', '.');
+  } else if ((s.match(/\./g) || []).length > 1) {
+    s = s.replace(/\./g, ''); // miles con punto antiguo (1.234.567)
+  }
+  return parseFloat(s) || 0;
+};
+
+// Lleva un monto guardado (formato nuevo o antiguo) al formato nuevo para mostrarlo/editarlo
+const normalizeMonto = (val) => {
+  if (val === null || val === undefined || String(val).trim() === '') return '';
+  return parseComa(val).toLocaleString('en-US', { maximumFractionDigits: 6 });
+};
+
+const normalizeOgDetalle = (json) => {
+  if (!json) return '';
+  try {
+    const items = JSON.parse(json);
+    if (!Array.isArray(items)) return json;
+    return JSON.stringify(items.map(it => ({
+      ...it,
+      monto: normalizeMonto(it.monto),
+      tc: it.tc ? normalizeMonto(it.tc) : it.tc,
+    })));
+  } catch {
+    return json;
+  }
 };
 
 const formatComa = (num) => Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -296,21 +331,21 @@ export function EVDPRevision() {
         plan_estado: data.plan_estado || '',
         mb_moneda: data.mb_moneda || '',
         mb_simbolo: data.mb_simbolo || '',
-        mb_monto: data.mb_monto || '',
-        mb_tc: data.mb_tc || '',
-        mb_soles: data.mb_soles || '',
+        mb_monto: normalizeMonto(data.mb_monto),
+        mb_tc: normalizeMonto(data.mb_tc),
+        mb_soles: normalizeMonto(data.mb_soles),
         mr_moneda: data.mr_moneda || '',
         mr_simbolo: data.mr_simbolo || '',
-        mr_monto: data.mr_monto || '',
-        mr_tc: data.mr_tc || '',
-        mr_soles: data.mr_soles || '',
+        mr_monto: normalizeMonto(data.mr_monto),
+        mr_tc: normalizeMonto(data.mr_tc),
+        mr_soles: normalizeMonto(data.mr_soles),
         og_moneda: data.og_moneda || '',
         og_simbolo: data.og_simbolo || '',
-        og_monto: data.og_monto || '',
-        og_tc: data.og_tc || '',
-        og_soles: data.og_soles || '',
-        og_detalle: data.og_detalle || '',
-        neta_soles: data.neta_soles || '',
+        og_monto: normalizeMonto(data.og_monto),
+        og_tc: normalizeMonto(data.og_tc),
+        og_soles: normalizeMonto(data.og_soles),
+        og_detalle: normalizeOgDetalle(data.og_detalle),
+        neta_soles: normalizeMonto(data.neta_soles),
         jefe_nombre: data.jefe_nombre || (JEFATURAS_AREA[data.area_unidad]?.nombre || ''),
         jefe_cargo: data.jefe_cargo || (JEFATURAS_AREA[data.area_unidad]?.cargo || ''),
         factor_riesgo: data.factor_riesgo || '',
